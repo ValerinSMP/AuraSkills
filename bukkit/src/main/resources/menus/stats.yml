@@ -1,5 +1,5 @@
 title: '{{stats_title}}'
-size: 4
+size: 5
 fill:
   enabled: true
   material: black_stained_glass_pane
@@ -19,6 +19,11 @@ items:
 templates:
   stat:
     contexts:
+      farming_fortune: {pos: 4,3, material: wheat}
+      foraging_fortune: {pos: 4,4, material: oak_sapling}
+      mining_fortune: {pos: 4,5, material: iron_pickaxe}
+      fishing_fortune: {pos: 4,6, material: fishing_rod}
+      excavation_fortune: {pos: 4,7, material: iron_shovel}
       strength: {group: upper_left, order: 1, material: red_stained_glass_pane}
       health: {group: upper_left, order: 2, material: orange_stained_glass_pane}
       regeneration: {group: upper_left, order: 3, material: yellow_stained_glass_pane}

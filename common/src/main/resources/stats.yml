@@ -60,6 +60,31 @@ stats:
     traits:
       auraskills/movement_speed:
         modifier: 1
+  auraskills/farming_fortune:
+    enabled: true
+    traits:
+      auraskills/farming_luck:
+        modifier: 1
+  auraskills/foraging_fortune:
+    enabled: true
+    traits:
+      auraskills/foraging_luck:
+        modifier: 1
+  auraskills/mining_fortune:
+    enabled: true
+    traits:
+      auraskills/mining_luck:
+        modifier: 1
+  auraskills/fishing_fortune:
+    enabled: true
+    traits:
+      auraskills/fishing_luck:
+        modifier: 1
+  auraskills/excavation_fortune:
+    enabled: true
+    traits:
+      auraskills/excavation_luck:
+        modifier: 1
 traits:
   auraskills/attack_damage:
     enabled: true

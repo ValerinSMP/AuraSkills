@@ -121,4 +121,19 @@ stats:
   speed:
     color: "<white>"
     symbol: "➤"
+  farming_fortune:
+    color: "<#7CFF4F>"
+    symbol: "☘"
+  foraging_fortune:
+    color: "<#7CFF4F>"
+    symbol: "☘"
+  mining_fortune:
+    color: "<#7CFF4F>"
+    symbol: "☘"
+  fishing_fortune:
+    color: "<#7CFF4F>"
+    symbol: "☘"
+  excavation_fortune:
+    color: "<#7CFF4F>"
+    symbol: "☘"
 file_version: 3

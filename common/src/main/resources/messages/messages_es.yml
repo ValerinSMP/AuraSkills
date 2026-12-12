@@ -804,6 +804,21 @@ stats:
   speed:
     name: Velocidad
     desc: "La velocidad aumenta con la rapidez que puedes caminar y correr."
+  farming_fortune:
+    name: "Fortuna de Agricultura"
+    desc: "Aumenta los recursos que obtienes con Agricultura."
+  foraging_fortune:
+    name: "Fortuna de Tala"
+    desc: "Aumenta los recursos que obtienes con Tala."
+  mining_fortune:
+    name: "Fortuna de Minería"
+    desc: "Aumenta los recursos que obtienes con Minería."
+  fishing_fortune:
+    name: "Fortuna de Pesca"
+    desc: "Aumenta los recursos que obtienes con Pesca."
+  excavation_fortune:
+    name: "Fortuna de Excavación"
+    desc: "Aumenta los recursos que obtienes con Excavación."
 traits:
   attack_damage:
     name: Daño del Ataque

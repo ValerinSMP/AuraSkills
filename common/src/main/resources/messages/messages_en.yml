@@ -994,6 +994,21 @@ stats:
   speed:
     name: Speed
     desc: "Speed increases how fast you can walk and run."
+  farming_fortune:
+    name: "Farming Fortune"
+    desc: "Increases the drops you get from farming."
+  foraging_fortune:
+    name: "Foraging Fortune"
+    desc: "Increases the drops you get from foraging."
+  mining_fortune:
+    name: "Mining Fortune"
+    desc: "Increases the drops you get from mining."
+  fishing_fortune:
+    name: "Fishing Fortune"
+    desc: "Increases the drops you get from fishing."
+  excavation_fortune:
+    name: "Excavation Fortune"
+    desc: "Increases the drops you get from excavation."
 traits:
   attack_damage:
     name: Attack Damage

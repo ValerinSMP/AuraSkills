@@ -18,7 +18,12 @@ public enum Stats implements Stat {
     TOUGHNESS,
     CRIT_CHANCE,
     CRIT_DAMAGE,
-    SPEED;
+    SPEED,
+    FARMING_FORTUNE,
+    FORAGING_FORTUNE,
+    MINING_FORTUNE,
+    FISHING_FORTUNE,
+    EXCAVATION_FORTUNE;
 
     @Inject
     private StatProvider provider;

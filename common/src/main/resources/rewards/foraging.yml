@@ -9,4 +9,9 @@ patterns:
     value: 1
     pattern:
       interval: 2
+  - type: stat
+    stat: foraging_fortune
+    value: 1
+    pattern:
+      interval: 1
 levels:
