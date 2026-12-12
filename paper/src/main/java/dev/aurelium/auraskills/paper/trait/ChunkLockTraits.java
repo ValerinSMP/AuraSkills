@@ -54,7 +54,7 @@ public final class ChunkLockTraits implements Listener, BukkitTraitHandler {
         attackSpeed = register(registry, "attack_speed", "Velocidad de Ataque",
                 "Aumenta la frecuencia de tus ataques hasta un 100%.", "<#FFB000>", "⚔", "golden_axe", "3,1");
         ferocity = register(registry, "ferocity", "Ferocidad",
-                "Probabilidad de realizar golpes adicionales.", "<#FF3D5A>", "⫽", "red_dye", "3,2");
+                "Probabilidad de realizar golpes adicionales.", "<#FF3D5A>", "\uE2C0", "red_dye", "3,2");
         vitality = register(registry, "vitality", "Vitalidad",
                 "Reserva utilizada por las habilidades de curación.", "<#FF4D8D>", "♨", "glistering_melon_slice", "3,3");
         magicFind = register(registry, "magic_find", "Hallazgo Mágico",
@@ -68,7 +68,7 @@ public final class ChunkLockTraits implements Listener, BukkitTraitHandler {
         miningSpeed = register(registry, "mining_speed", "Velocidad Minera",
                 "Reduce el tiempo necesario para extraer bloques.", "<#FFB000>", "⛏", "diamond_pickaxe", "4,1");
         fishingSpeed = register(registry, "fishing_speed", "Velocidad de Pesca",
-                "Reduce el tiempo que tarda el pez en picar tras aparecer.", "<#45E6FF>", "🐟", "fishing_rod", "4,2");
+                "Reduce el tiempo que tarda el pez en picar tras aparecer.", "<#45E6FF>", "\uE2C1", "fishing_rod", "4,2");
         miningSpeedModifierKey = new NamespacedKey("valerinstats", "mining_speed");
     }
 

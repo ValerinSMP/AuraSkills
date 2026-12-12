@@ -29,11 +29,11 @@ commands:
   armor:
     modifier:
       add:
-        lore: "<gray>{stat}: {color}+{value}"
-        lore_subtract: "<gray>{stat}: {color}-{value}"
-        lore_add_percent: "<gray>{stat}: {color}+{value}%"
-        lore_subtract_percent: "<gray>{stat}: {color}-{value}%"
-        lore_multiply: "<gray>{stat}: {color}{value}x"
+        lore: "{color}+{value} {stat}"
+        lore_subtract: "{color}-{value} {stat}"
+        lore_add_percent: "{color}+{value}% {stat}"
+        lore_subtract_percent: "{color}-{value}% {stat}"
+        lore_multiply: "{color}{value}x {stat}"
       list:
         entry: "  {color}{stat}<white> - {value}"
     multiplier:
@@ -46,11 +46,11 @@ commands:
   item:
     modifier:
       add:
-        lore: "<gray>{stat}: {color}+{value}"
-        lore_subtract: "<gray>{stat}: {color}-{value}"
-        lore_add_percent: "<gray>{stat}: {color}+{value}%"
-        lore_subtract_percent: "<gray>{stat}: {color}-{value}%"
-        lore_multiply: "<gray>{stat}: {color}{value}x"
+        lore: "{color}+{value} {stat}"
+        lore_subtract: "{color}-{value} {stat}"
+        lore_add_percent: "{color}+{value}% {stat}"
+        lore_subtract_percent: "{color}-{value}% {stat}"
+        lore_multiply: "{color}{value}x {stat}"
       list:
         entry: "  {color}{stat}<white> - {value}"
     multiplier:

@@ -436,8 +436,13 @@ public class SkillsItem {
             }
         }
         if (identified instanceof Stat stat) {
+            String name = stat.getDisplayName(locale);
+            String symbol = stat.getSymbol(locale);
+            if (!symbol.isBlank() && !name.startsWith(symbol + " ")) {
+                name = symbol + " " + name;
+            }
             lore.add(0, plugin.getMessageProvider().applyFormatting(TextUtil.replace(plugin.getMsg(message, locale),
-                    "{stat}", stat.getDisplayName(locale),
+                    "{stat}", name,
                     "{value}", NumberUtil.format2(Math.abs(value)),
                     "{color}", stat.getColor(locale),
                     "{symbol}", stat.getSymbol(locale))));
