@@ -39,6 +39,8 @@ import java.util.Locale;
 
 public class SkillItem {
 
+    private static final int MINIMUM_RANK_LEVEL = 15;
+
     private final AuraSkills plugin;
     private final PlaceholderHelper helper;
     private static NumberFormat percentFormat = new DecimalFormat("#.##");
@@ -90,6 +92,10 @@ public class SkillItem {
                 }
             }
             addSelectedJobGlint(item, t);
+            if (t.menu().property("show_skill_ranks", false)
+                    && plugin.getUser(t.player()).getSkillLevel(t.value()) >= MINIMUM_RANK_LEVEL) {
+                item.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+            }
             return item;
         });
     }
@@ -129,12 +135,29 @@ public class SkillItem {
         progress(menu);
         maxLevel(menu);
         nextRewards(menu);
+        personalRank(menu);
         skillJobActive(menu);
     }
 
     private void skillJobActive(MenuBuilder menu) {
         menu.component("skill_job_active", Skill.class, component ->
                 component.shouldShow(t -> plugin.config().jobSelectionEnabled() && plugin.getUser(t.player()).getJobs().contains(t.value())));
+    }
+
+    private void personalRank(MenuBuilder menu) {
+        menu.component("personal_rank", Skill.class, component -> {
+            component.shouldShow(t -> t.menu().property("show_skill_ranks", false));
+            component.replace("rank_message", p -> {
+                User user = plugin.getUser(p.player());
+                if (user.getSkillLevel(p.value()) < MINIMUM_RANK_LEVEL) {
+                    return TextUtil.replace(p.menu().getFormat("rank_locked"),
+                            "{level}", Integer.toString(MINIMUM_RANK_LEVEL));
+                }
+                int rank = plugin.getLeaderboardManager().getSkillRank(p.value(), p.player().getUniqueId());
+                return rank == 0 ? p.menu().getFormat("rank_unavailable")
+                        : TextUtil.replace(p.menu().getFormat("rank_available"), "{rank}", Integer.toString(rank));
+            });
+        });
     }
 
     private void nextRewards(MenuBuilder menu) {
