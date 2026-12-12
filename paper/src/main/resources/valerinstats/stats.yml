@@ -1,0 +1,65 @@
+stats:
+  valerinstats/ferocity:
+    enabled: true
+    traits:
+      valerinstats/ferocity:
+        modifier: 1.0
+  valerinstats/attack_speed:
+    enabled: true
+    traits:
+      valerinstats/attack_speed:
+        modifier: 1.0
+  valerinstats/vitality:
+    enabled: true
+    traits:
+      valerinstats/vitality:
+        modifier: 1.0
+  valerinstats/magic_find:
+    enabled: true
+    traits:
+      valerinstats/magic_find:
+        modifier: 1.0
+  valerinstats/pet_luck:
+    enabled: true
+    traits:
+      valerinstats/pet_luck:
+        modifier: 1.0
+  valerinstats/ability_damage:
+    enabled: true
+    traits:
+      valerinstats/ability_damage:
+        modifier: 1.0
+  valerinstats/mending:
+    enabled: true
+    traits:
+      valerinstats/mending:
+        modifier: 1.0
+  valerinstats/mining_speed:
+    enabled: true
+    traits:
+      valerinstats/mining_speed:
+        modifier: 1.0
+  valerinstats/fishing_speed:
+    enabled: true
+    traits:
+      valerinstats/fishing_speed:
+        modifier: 1.0
+traits:
+  valerinstats/ferocity:
+    enabled: true
+  valerinstats/attack_speed:
+    enabled: true
+  valerinstats/vitality:
+    enabled: true
+  valerinstats/magic_find:
+    enabled: true
+  valerinstats/pet_luck:
+    enabled: true
+  valerinstats/ability_damage:
+    enabled: true
+  valerinstats/mending:
+    enabled: true
+  valerinstats/mining_speed:
+    enabled: true
+  valerinstats/fishing_speed:
+    enabled: true

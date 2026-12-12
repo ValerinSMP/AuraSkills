@@ -110,6 +110,7 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.VisibleForTesting;
 import org.spongepowered.configurate.ConfigurationNode;
 
+import dev.aurelium.auraskills.paper.trait.ChunkLockTraits;
 import java.io.File;
 import java.io.InputStream;
 import java.util.Locale;
@@ -218,6 +219,7 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
         manaAbilityRegistry = new ManaAbilityRegistry(this);
         sourceTypeRegistry = new SourceTypeRegistry();
         sourceTypeRegistry.registerDefaults();
+        traitManager.registerTraitImpl(new ChunkLockTraits(this, api));
         itemRegistry = new BukkitItemRegistry(this);
         itemRegistry.getStorage().load();
         // Create scheduler
