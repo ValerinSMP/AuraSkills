@@ -79,7 +79,8 @@ public class SkillItem {
         template.modify(t -> {
             if (!t.value().isEnabled()) return null;
             ItemStack item = t.item();
-            if (t.value() instanceof CustomSkill customSkill) {
+            if (t.value() instanceof CustomSkill customSkill && !(t.menu().getName().equals("skills")
+                    && hasConfiguredPosition(t.value()))) {
                 try { // Get custom skill API-defined item
                     ConfigurateItemParser parser = new ConfigurateItemParser(plugin);
                     item = parser.parseBaseItem(parser.parseItemContext(customSkill.getDefined().getItem()));
@@ -91,6 +92,12 @@ public class SkillItem {
             addSelectedJobGlint(item, t);
             return item;
         });
+    }
+
+    public boolean hasConfiguredPosition(Skill skill) {
+        LoadedMenu menu = plugin.getSlate().getLoadedMenu("skills");
+        return menu != null && menu.items().get("skill") instanceof TemplateItem<?> template
+                && template.getPositionsMap().containsKey(skill);
     }
 
     private void addSelectedJobGlint(ItemStack item, TemplateInfo<Skill> t) {
@@ -121,12 +128,31 @@ public class SkillItem {
         manaAbilityInfo(menu);
         progress(menu);
         maxLevel(menu);
+        nextRewards(menu);
         skillJobActive(menu);
     }
 
     private void skillJobActive(MenuBuilder menu) {
         menu.component("skill_job_active", Skill.class, component ->
                 component.shouldShow(t -> plugin.config().jobSelectionEnabled() && plugin.getUser(t.player()).getJobs().contains(t.value())));
+    }
+
+    private void nextRewards(MenuBuilder menu) {
+        menu.component("next_rewards", Skill.class, component -> {
+            component.shouldShow(t -> {
+                int level = plugin.getUser(t.player()).getSkillLevel(t.value()) + 1;
+                return level <= t.value().getMaxLevel()
+                        && !plugin.getRewardManager().getRewardTable(t.value()).getRewards(level).isEmpty();
+            });
+            component.replace("next_level", p -> RomanNumber.toRoman(
+                    plugin.getUser(p.player()).getSkillLevel(p.value()) + 1, plugin));
+            component.replace("entries", p -> {
+                User user = plugin.getUser(p.player());
+                int level = user.getSkillLevel(p.value()) + 1;
+                return SkillRewardLore.entries(plugin, user, p.locale(), p.value(), level,
+                        "\n  <green>+{amount} <gray>Monedas");
+            });
+        });
     }
 
     public void statsLeveled(MenuBuilder menu) {

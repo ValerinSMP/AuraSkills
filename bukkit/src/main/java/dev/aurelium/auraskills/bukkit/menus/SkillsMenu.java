@@ -64,7 +64,7 @@ public class SkillsMenu {
 
             template.definedContexts(m -> {
                 for (Skill context : plugin.getSkillManager().getEnabledSkills()) {
-                    if (!(context instanceof CustomSkill skill)) continue;
+                    if (!(context instanceof CustomSkill skill) || skillItem.hasConfiguredPosition(context)) continue;
                     try {
                         ConfigurateItemParser parser = new ConfigurateItemParser(plugin);
                         ConfigurationNode config = parser.parseItemContext(skill.getDefined().getItem());

@@ -11,10 +11,10 @@ import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.menus.shared.GlobalItems;
 import dev.aurelium.auraskills.bukkit.menus.shared.SkillItem;
 import dev.aurelium.auraskills.bukkit.menus.shared.SkillLevelItem;
+import dev.aurelium.auraskills.bukkit.menus.shared.SkillRewardLore;
 import dev.aurelium.auraskills.common.ability.AbilityUtil;
 import dev.aurelium.auraskills.common.config.Option;
 import dev.aurelium.auraskills.common.reward.SkillReward;
-import dev.aurelium.auraskills.common.reward.type.MoneyReward;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.math.RomanNumber;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
@@ -454,22 +454,9 @@ public class LevelProgressionMenu {
         var skill = (Skill) info.menu().getProperty("skill");
         int level = info.value();
 
-        ImmutableList<SkillReward> rewards = getRewardsList(skill, level);
-        StringBuilder message = new StringBuilder();
-        double totalMoney = 0;
-        for (SkillReward reward : rewards) {
-            String rewardMsg = reward.getMenuMessage(plugin.getUser(info.player()), info.locale(), skill, level);
-            if (rewardMsg != null) {
-                message.append(rewardMsg);
-            }
-            if (reward instanceof MoneyReward) {
-                totalMoney += ((MoneyReward) reward).getAmount(level);
-            }
-        }
-        if (totalMoney > 0) {
-            message.append(TextUtil.replace(info.menu().getFormat("money_reward_entry"), "{amount}", NumberUtil.format2(totalMoney)));
-        }
-        return message.toString();
+        return SkillRewardLore.entries(
+                plugin, plugin.getUser(info.player()), info.locale(), skill, level,
+                info.menu().getFormat("money_reward_entry"));
     }
 
     private double currentXp(TemplatePlaceholderInfo<Integer> p) {
