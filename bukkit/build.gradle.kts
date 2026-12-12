@@ -47,7 +47,7 @@ dependencies {
     compileOnly("net.kyori:adventure-text-minimessage:5.2.0")
     compileOnly("net.kyori:adventure-platform-bukkit:4.4.1")
     compileOnly("org.jetbrains:annotations:24.1.0")
-    compileOnly("io.papermc.paper:paper-api:26.2.build.134-stable")
+    compileOnly("org.spigotmc:spigot-api:26.1-R0.1-SNAPSHOT")
     compileOnly("me.clip:placeholderapi:2.11.6")
     compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.5") {
         exclude("org.spigotmc", "spigot-api")
