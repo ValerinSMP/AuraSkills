@@ -94,10 +94,18 @@ public class SkillItem {
             addSelectedJobGlint(item, t);
             if (t.menu().property("show_skill_ranks", false)
                     && plugin.getUser(t.player()).getSkillLevel(t.value()) >= MINIMUM_RANK_LEVEL) {
-                item.editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+                enableGlint(item);
             }
             return item;
         });
+    }
+
+    public static void enableGlint(ItemStack item) {
+        ItemMeta meta = item.getItemMeta();
+        if (meta != null) {
+            meta.setEnchantmentGlintOverride(true);
+            item.setItemMeta(meta);
+        }
     }
 
     public boolean hasConfiguredPosition(Skill skill) {

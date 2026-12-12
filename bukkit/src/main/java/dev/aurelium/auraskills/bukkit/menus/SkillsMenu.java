@@ -47,7 +47,7 @@ public class SkillsMenu {
                     Map.of("show_skill_ranks", !c.menu().property("show_skill_ranks", false))));
             item.modify(i -> {
                 if (i.menu().property("show_skill_ranks", false)) {
-                    i.item().editMeta(meta -> meta.setEnchantmentGlintOverride(true));
+                    SkillItem.enableGlint(i.item());
                 }
                 return i.item();
             });
