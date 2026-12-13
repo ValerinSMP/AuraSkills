@@ -13,6 +13,8 @@ import dev.aurelium.auraskills.common.config.Option;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
 import dev.aurelium.slate.builder.MenuBuilder;
+import dev.aurelium.slate.menu.ActiveMenu;
+import dev.aurelium.slate.inv.content.SlotPos;
 import dev.aurelium.slate.info.TemplatePlaceholderInfo;
 import dev.aurelium.slate.item.provider.ListBuilder;
 import dev.aurelium.slate.position.PositionProvider;
@@ -21,12 +23,17 @@ import org.bukkit.inventory.meta.SkullMeta;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
 
+import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
 public class StatsMenu {
+
+    private static final int PAGE_SIZE = 28;
+    private enum Sort { TYPE, HIGHEST, LOWEST }
 
     private final AuraSkills plugin;
 
@@ -36,8 +43,27 @@ public class StatsMenu {
 
     public void build(MenuBuilder menu) {
         var globalItems = new GlobalItems(plugin);
-        menu.item("back", globalItems::back);
+        menu.item("back", item -> {
+            item.modify(i -> i.menu().getOption(String.class, "back_command", "").isBlank() ? null : i.item());
+            item.onClick(c -> {
+                String command = c.menu().getOption(String.class, "back_command", "");
+                Bukkit.getScheduler().runTask(plugin, () -> c.player().performCommand(command));
+            });
+        });
+        menu.item("close", globalItems::close);
+        menu.item("previous_page", globalItems::previousPage);
+        menu.item("next_page", globalItems::nextPage);
         menu.fillItem(globalItems::fill);
+        menu.properties(m -> Map.of("sort", m.menu().getProperty("sort", Sort.TYPE)));
+        menu.pages(m -> Math.max(1, (plugin.getStatManager().getEnabledStats().size() + PAGE_SIZE - 1) / PAGE_SIZE));
+        menu.item("sorter", item -> {
+            item.replace("sort", p -> p.menu().getFormat("sort_" + currentSort(p.menu()).name().toLowerCase(Locale.ROOT)));
+            item.onClick(c -> {
+                Sort[] modes = Sort.values();
+                c.menu().setProperty("sort", modes[(currentSort(c.menu()).ordinal() + 1) % modes.length]);
+                c.menu().reload();
+            });
+        });
 
         menu.item("skull", item -> {
             item.replace("player", p -> p.player().getName());
@@ -70,13 +96,14 @@ public class StatsMenu {
 
         menu.template("stat", Stat.class, template -> {
             template.replace("color", p -> p.value().getColor(p.locale()));
+            template.replace("symbol", p -> p.value().getSymbol(p.locale()));
             template.replace("stat", p -> p.value().getDisplayName(p.locale(), false));
             template.replace("stat_desc", p -> p.value().getDescription(p.locale(), false));
             template.replace("level", p -> getDisplayLevel(p.value(), plugin.getUser(p.player())));
             template.replace("traits", this::getTraitEntries);
 
             template.definedContexts(m -> {
-                for (Stat context : plugin.getStatManager().getEnabledStats()) {
+                if (!dynamic(m.menu())) for (Stat context : plugin.getStatManager().getEnabledStats()) {
                     if (!(context instanceof CustomStat stat)) continue;
                     // Handle custom stat and set position provider
                     try {
@@ -92,7 +119,18 @@ public class StatsMenu {
                         e.printStackTrace();
                     }
                 }
-                return new HashSet<>(plugin.getStatManager().getEnabledStats());
+                if (!dynamic(m.menu())) return new HashSet<>(plugin.getStatManager().getEnabledStats());
+                var stats = sortedStats(m.menu(), plugin.getUser(m.player()));
+                int start = Math.min(stats.size(), m.menu().getCurrentPage() * PAGE_SIZE);
+                var page = stats.subList(start, Math.min(stats.size(), start + PAGE_SIZE));
+                m.menu().setProperty("visible_stats", page);
+                return new HashSet<>(page);
+            });
+
+            template.slotPos(t -> {
+                if (!dynamic(t.menu())) return null;
+                int index = ((List<?>) t.menu().getProperty("visible_stats")).indexOf(t.value());
+                return index < 0 ? null : SlotPos.of(1 + index / 7, 1 + index % 7);
             });
 
             template.modify(t -> {
@@ -106,6 +144,7 @@ public class StatsMenu {
                         e.printStackTrace();
                     }
                 }
+                if (t.item() == null && dynamic(t.menu())) return new org.bukkit.inventory.ItemStack(org.bukkit.Material.PAPER);
                 return t.item();
             });
 
@@ -131,6 +170,35 @@ public class StatsMenu {
             });
             component.shouldShow(t -> !plugin.getRewardManager().getSkillsLeveledBy(t.value()).isEmpty());
         });
+    }
+
+    private boolean dynamic(ActiveMenu menu) {
+        return menu.getOption(Boolean.class, "dynamic_layout", false);
+    }
+
+    private Sort currentSort(ActiveMenu menu) {
+        return (Sort) menu.getProperty("sort", Sort.TYPE);
+    }
+
+    private List<Stat> sortedStats(ActiveMenu menu, User user) {
+        var order = Arrays.asList(menu.getOption(String.class, "type_order", "").split(","));
+        Comparator<Stat> type = Comparator.comparingInt(stat -> {
+            int index = order.indexOf(stat.getId().getKey());
+            return index < 0 ? Integer.MAX_VALUE : index;
+        });
+        Comparator<Stat> level = Comparator.comparingDouble(stat -> {
+            if (stat.hasDirectTrait() && plugin.configBoolean(Option.MENUS_STATS_SHOW_TRAIT_VALUES_DIRECTLY)) {
+                return user.getEffectiveTraitLevel(stat.getTraits().get(0));
+            }
+            return user.getStatLevel(stat);
+        });
+        Comparator<Stat> selected = switch (currentSort(menu)) {
+            case TYPE -> type;
+            case HIGHEST -> level.reversed().thenComparing(type);
+            case LOWEST -> level.thenComparing(type);
+        };
+        return plugin.getStatManager().getEnabledStats().stream()
+                .sorted(selected.thenComparing(stat -> stat.getId().toString())).toList();
     }
 
     private String getTraitEntries(TemplatePlaceholderInfo<Stat> info) {
