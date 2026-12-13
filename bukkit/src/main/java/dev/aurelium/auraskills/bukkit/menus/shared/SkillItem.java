@@ -79,8 +79,7 @@ public class SkillItem {
         template.modify(t -> {
             if (!t.value().isEnabled()) return null;
             ItemStack item = t.item();
-            if (t.value() instanceof CustomSkill customSkill && !(t.menu().getName().equals("skills")
-                    && hasConfiguredPosition(t.value()))) {
+            if (t.value() instanceof CustomSkill customSkill && !hasConfiguredItem(t.menu().getName(), t.value())) {
                 try { // Get custom skill API-defined item
                     ConfigurateItemParser parser = new ConfigurateItemParser(plugin);
                     item = parser.parseBaseItem(parser.parseItemContext(customSkill.getDefined().getItem()));
@@ -92,6 +91,12 @@ public class SkillItem {
             addSelectedJobGlint(item, t);
             return item;
         });
+    }
+
+    private boolean hasConfiguredItem(String menuName, Skill skill) {
+        LoadedMenu menu = plugin.getSlate().getLoadedMenu(menuName);
+        return menu != null && menu.items().get("skill") instanceof TemplateItem<?> template
+                && template.getBaseItems().containsKey(skill);
     }
 
     public boolean hasConfiguredPosition(Skill skill) {
