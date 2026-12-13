@@ -39,19 +39,7 @@ public class SkillsMenu {
         var skillItem = new SkillItem(plugin);
         skillItem.buildComponents(menu);
 
-        menu.item("your_skills", item -> {
-            item.replace("player", p -> p.player().getName());
-            item.replace("ranking_action", p -> p.menu().property("show_skill_ranks", false)
-                    ? p.menu().getFormat("hide_rank_action") : p.menu().getFormat("show_rank_action"));
-            item.onClick(c -> plugin.getSlate().openMenu(c.player(), "skills",
-                    Map.of("show_skill_ranks", !c.menu().property("show_skill_ranks", false))));
-            item.modify(i -> {
-                if (i.menu().property("show_skill_ranks", false)) {
-                    SkillItem.enableGlint(i.item());
-                }
-                return i.item();
-            });
-        });
+        menu.item("your_skills", item -> item.replace("player", p -> p.player().getName()));
         menu.item("stats", item -> {
             item.onClick(c -> plugin.getSlate().openMenu(c.player(), "stats", Map.of("previous_menu", "skills")));
             item.modify(i -> {
