@@ -282,7 +282,7 @@ formats:
   damage_per_mana_entry: '<gray>{{damage}}: <red>+{value}% / Mana '
   max_mana_cost_entry: '<gray>{{max_mana_cost}}: <aqua>{mana_cost} '
   attack_speed_entry: '<gray>{{attack_speed}}: <red>+{value}% '
-  stat_reward_entry: '\n  {color}+{num} {symbol} {stat}'
+  stat_reward_entry: '\n  {color}+{num} {symbol} {stat_name}'
   money_reward_entry: '\n  <green>${amount}'
 options:
   use_level_as_amount: false

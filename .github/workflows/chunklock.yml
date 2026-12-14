@@ -14,7 +14,7 @@ jobs:
           java-version: "25.0.3"
           distribution: temurin
       - uses: gradle/actions/setup-gradle@3f131e8634966bd73d06cc69884922b02e6faf92
-      - run: ./gradlew --no-daemon --stacktrace :common:test :paper:test :bukkit:shadowJar
+      - run: ./gradlew --no-daemon --stacktrace :api:test :common:test :paper:test :bukkit:test :bukkit:shadowJar
       - run: cd build/libs && sha256sum AuraSkills-*.jar > SHA256SUMS
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
         with:
@@ -22,3 +22,10 @@ jobs:
           path: |
             build/libs/AuraSkills-*.jar
             build/libs/SHA256SUMS
+
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: ${{ !cancelled() }}
+        with:
+          name: AuraSkills-test-results-${{ github.sha }}
+          path: '*/build/test-results/test/TEST-*.xml'
+          if-no-files-found: ignore

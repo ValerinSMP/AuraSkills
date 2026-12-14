@@ -47,12 +47,15 @@ public class StatReward extends SkillReward {
     @Override
     public String getMenuMessage(User player, Locale locale, Skill skill, int level) {
         String format = plugin.getMenuHelper().getFormat("level_progression", "stat_reward_entry");
-        String symbol = stat.getSymbol(locale);
-        String name = stat.getDisplayName(locale, false);
+        return formatMenuEntry(format, stat.getColor(locale), getDisplayValue(locale),
+                stat.getSymbol(locale), stat.getDisplayName(locale, false));
+    }
+
+    static String formatMenuEntry(String format, String color, String amount, String symbol, String name) {
         String prefix = symbol + " ";
         return TextUtil.replace(format,
-                "{color}", stat.getColor(locale),
-                "{num}", getDisplayValue(locale),
+                "{color}", color,
+                "{num}", amount,
                 "{symbol}", symbol,
                 "{stat_name}", !symbol.isBlank() && name.startsWith(prefix) ? name.substring(prefix.length()) : name,
                 "{stat}", name);
