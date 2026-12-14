@@ -138,14 +138,21 @@ public abstract class LevelManager {
         sendXpUi(user, skill, xpAmount, 0.0);
     }
 
-    private void sendXpUi(User user, Skill skill, double xpGained, double income) {
+    protected enum XpDisplay { ACTION_BAR, BOSS_BAR, BOTH }
+
+    protected XpDisplay xpDisplay(User user) { return XpDisplay.BOTH; }
+
+    protected void sendXpUi(User user, Skill skill, double xpGained, double income) {
         double currentXp = user.getSkillXp(skill);
         int level = user.getSkillLevel(skill);
         double levelXp = xpRequirements.getXpRequired(skill, level + 1);
         boolean maxed = xpRequirements.getListSize(skill) <= user.getSkillLevel(skill) - 1 || level >= skill.getMaxLevel();
 
-        plugin.getUiProvider().getActionBarManager().sendXpActionBar(user, skill, currentXp, levelXp, xpGained, level, maxed, income);
-        if (plugin.configBoolean(Option.BOSS_BAR_ENABLED)) {
+        XpDisplay display = xpDisplay(user);
+        if (display != XpDisplay.BOSS_BAR) {
+            plugin.getUiProvider().getActionBarManager().sendXpActionBar(user, skill, currentXp, levelXp, xpGained, level, maxed, income);
+        }
+        if (display != XpDisplay.ACTION_BAR && plugin.configBoolean(Option.BOSS_BAR_ENABLED)) {
             plugin.getUiProvider().sendXpBossBar(user, skill, currentXp, levelXp, xpGained, level, maxed, income);
         }
     }

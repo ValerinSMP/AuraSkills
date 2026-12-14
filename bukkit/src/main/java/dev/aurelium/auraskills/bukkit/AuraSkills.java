@@ -260,6 +260,7 @@ public class AuraSkills extends JavaPlugin implements AuraSkillsPlugin {
         commandManager = commandRegistrar.registerCommands();
         messageProvider.setACFMessages(commandManager);
         levelManager = new BukkitLevelManager(this);
+        getServer().getPluginManager().registerEvents(levelManager.xpFeedback(), this);
         antiAfkManager = new BukkitAntiAfkManager(this); // Requires config loaded
         antiAfkManager.registerChecks();
         registerPriorityEvents();

@@ -66,8 +66,8 @@ action_bar:
   enabled: true
   idle: true
   ability: true
-  xp: false
-  maxed: false
+  xp: true
+  maxed: true
   update_period: 5
   round_xp: false
   placeholder_api: true

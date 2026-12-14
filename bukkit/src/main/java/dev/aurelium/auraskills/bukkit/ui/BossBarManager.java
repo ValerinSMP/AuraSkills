@@ -363,6 +363,16 @@ public class BossBarManager implements Listener {
         }
     }
 
+    public void hideXpBars(Player player) {
+        UUID id = player.getUniqueId();
+        BossBar single = singleBossBars.get(id);
+        if (single != null) AdventureUtil.hideBossBar(player, single, plugin.getAudiences());
+        Map<Skill, BossBar> multiple = bossBars.get(id);
+        if (multiple != null) {
+            multiple.values().forEach(bar -> AdventureUtil.hideBossBar(player, bar, plugin.getAudiences()));
+        }
+    }
+
     @EventHandler
     public void onQuit(PlayerQuitEvent event) {
         UUID playerId = event.getPlayer().getUniqueId();

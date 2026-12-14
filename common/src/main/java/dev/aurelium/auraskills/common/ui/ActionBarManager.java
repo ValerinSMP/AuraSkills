@@ -192,10 +192,15 @@ public abstract class ActionBarManager {
         clearMessageCache();
     }
 
-    public void resetActionBar(User user) {
+    public void stopXpActionBar(User user) {
         UUID uuid = user.getUuid();
         isGainingXp.remove(uuid);
         timer.remove(uuid);
+    }
+
+    public void resetActionBar(User user) {
+        stopXpActionBar(user);
+        UUID uuid = user.getUuid();
         currentAction.remove(uuid);
         isPaused.remove(uuid);
     }

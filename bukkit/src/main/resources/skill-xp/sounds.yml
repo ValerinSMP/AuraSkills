@@ -1,0 +1,5 @@
+xp:
+  sound: minecraft:entity.experience_orb.pickup
+  volume: 0.35
+  pitch: 1.35
+  minimum-interval-ms: 200

@@ -60,6 +60,18 @@ public class SkillsRootCommand extends BaseCommand {
         plugin.getAudiences().player(player).sendMessage(MiniMessage.miniMessage().deserialize(traits.toggleFerocitySound(player)));
     }
 
+    @Subcommand("barraxp")
+    @CommandPermission("auraskills.command.skills")
+    public void toggleXpDisplay(Player player) {
+        plugin.getLevelManager().xpFeedback().toggleDisplay(player);
+    }
+
+    @Subcommand("sonidoxp")
+    @CommandPermission("auraskills.command.skills")
+    public void toggleXpSound(Player player) {
+        plugin.getLevelManager().xpFeedback().toggleSound(player);
+    }
+
     @Subcommand("reload")
     @CommandPermission("auraskills.command.reload")
     @Description("%desc_reload")

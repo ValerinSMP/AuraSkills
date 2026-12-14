@@ -38,6 +38,7 @@ public class ReloadExecutor {
         // Load skills
         plugin.loadSkills();
         plugin.getLevelManager().loadXpRequirements();
+        plugin.getLevelManager().xpFeedback().reload();
         plugin.getUiProvider().getBossBarManager().loadOptions();
         plugin.getRewardManager().loadRewards();
         plugin.getLootManager().loadLootTables();

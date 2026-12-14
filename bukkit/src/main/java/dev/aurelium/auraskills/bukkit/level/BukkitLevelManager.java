@@ -9,6 +9,7 @@ import dev.aurelium.auraskills.api.source.type.DamageXpSource.DamageCause;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.source.*;
 import dev.aurelium.auraskills.bukkit.user.BukkitUser;
+import dev.aurelium.auraskills.bukkit.ui.SkillXpFeedback;
 import dev.aurelium.auraskills.bukkit.util.SoundUtil;
 import dev.aurelium.auraskills.common.config.Option;
 import dev.aurelium.auraskills.common.level.LevelManager;
@@ -28,11 +29,28 @@ public class BukkitLevelManager extends LevelManager {
 
     private final AuraSkills plugin;
     private final Set<SourceLeveler> levelers;
+    private final SkillXpFeedback xpFeedback;
 
     public BukkitLevelManager(AuraSkills plugin) {
         super(plugin);
         this.plugin = plugin;
         this.levelers = Sets.newConcurrentHashSet();
+        xpFeedback = new SkillXpFeedback(plugin);
+    }
+
+    public SkillXpFeedback xpFeedback() { return xpFeedback; }
+
+    @Override
+    protected XpDisplay xpDisplay(User user) {
+        Player player = ((BukkitUser) user).getPlayer();
+        return player != null && xpFeedback.usesBossBar(player) ? XpDisplay.BOSS_BAR : XpDisplay.ACTION_BAR;
+    }
+
+    @Override
+    protected void sendXpUi(User user, Skill skill, double xpGained, double income) {
+        super.sendXpUi(user, skill, xpGained, income);
+        Player player = ((BukkitUser) user).getPlayer();
+        if (player != null) xpFeedback.play(player);
     }
 
     public void loadXpRequirements() {

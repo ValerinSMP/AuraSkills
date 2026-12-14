@@ -71,6 +71,13 @@ public class PlaceholderApiProvider extends PlaceholderExpansion {
             return "";
         }
 
+        if (identifier.equals("xp_boss_bar")) {
+            return Boolean.toString(plugin.getLevelManager().xpFeedback().usesBossBar(player));
+        }
+        if (identifier.equals("xp_sound_enabled")) {
+            return Boolean.toString(plugin.getLevelManager().xpFeedback().soundEnabled(player));
+        }
+
         if (identifier.equals("ferocity_sound_enabled")) {
             return Boolean.toString(plugin.getTraitManager().getTraitImpl(ChunkLockTraits.class).ferocitySoundEnabled(player));
         }

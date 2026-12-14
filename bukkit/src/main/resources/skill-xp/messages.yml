@@ -1,0 +1,4 @@
+xp-action-bar: "<#55FF55><bold>¡ÉXITO!</bold></#55FF55> <#B9E89C>Ahora verás la XP de habilidades en la <bold>barra de acción</bold>.</#B9E89C>"
+xp-boss-bar: "<#55FF55><bold>¡ÉXITO!</bold></#55FF55> <#B9E89C>Ahora verás la XP de habilidades en la <bold>barra superior</bold>.</#B9E89C>"
+xp-sound-enabled: "<#55FF55><bold>¡ÉXITO!</bold></#55FF55> <#B9E89C>Activaste el sonido de XP de habilidades.</#B9E89C>"
+xp-sound-disabled: "<#FF9F0F><bold>¡AVISO!</bold></#FF9F0F> <#FFD2A6>Desactivaste el sonido de XP de habilidades.</#FFD2A6>"
