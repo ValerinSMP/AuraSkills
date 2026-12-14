@@ -12,6 +12,7 @@ import dev.aurelium.auraskills.bukkit.util.ConfigurateItemParser;
 import dev.aurelium.auraskills.common.config.Option;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
+import dev.aurelium.slate.action.trigger.ClickTrigger;
 import dev.aurelium.slate.builder.MenuBuilder;
 import dev.aurelium.slate.menu.ActiveMenu;
 import dev.aurelium.slate.inv.content.SlotPos;
@@ -19,6 +20,7 @@ import dev.aurelium.slate.info.TemplatePlaceholderInfo;
 import dev.aurelium.slate.item.provider.ListBuilder;
 import dev.aurelium.slate.position.PositionProvider;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.spongepowered.configurate.ConfigurationNode;
 import org.spongepowered.configurate.serialize.SerializationException;
@@ -57,12 +59,10 @@ public class StatsMenu {
         menu.properties(m -> Map.of("sort", m.menu().getProperty("sort", Sort.TYPE)));
         menu.pages(m -> Math.max(1, (plugin.getStatManager().getEnabledStats().size() + PAGE_SIZE - 1) / PAGE_SIZE));
         menu.item("sorter", item -> {
-            item.replace("sort", p -> p.menu().getFormat("sort_" + currentSort(p.menu()).name().toLowerCase(Locale.ROOT)));
-            item.onClick(c -> {
-                Sort[] modes = Sort.values();
-                c.menu().setProperty("sort", modes[(currentSort(c.menu()).ordinal() + 1) % modes.length]);
-                c.menu().reload();
-            });
+            item.replace("sort_types", p -> SorterLore.options(p, Sort.values(), currentSort(p.menu()),
+                    mode -> p.menu().getFormat("sort_" + mode.name().toLowerCase(Locale.ROOT))));
+            item.onClick(ClickTrigger.LEFT, c -> changeSort(c.player(), c.menu(), 1));
+            item.onClick(ClickTrigger.RIGHT, c -> changeSort(c.player(), c.menu(), -1));
         });
 
         menu.item("skull", item -> {
@@ -174,6 +174,15 @@ public class StatsMenu {
 
     private boolean dynamic(ActiveMenu menu) {
         return menu.getOption(Boolean.class, "dynamic_layout", false);
+    }
+
+    private void changeSort(Player player, ActiveMenu menu, int direction) {
+        menu.setProperty("sort", SorterLore.step(Sort.values(), currentSort(menu), direction));
+        if (menu.getCurrentPage() == 0) {
+            menu.reload();
+        } else {
+            plugin.getSlate().openMenu(player, "stats", menu.getProperties(), 0);
+        }
     }
 
     private Sort currentSort(ActiveMenu menu) {

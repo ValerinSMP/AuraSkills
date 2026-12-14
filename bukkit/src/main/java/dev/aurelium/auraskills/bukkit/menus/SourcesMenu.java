@@ -11,10 +11,10 @@ import dev.aurelium.auraskills.common.message.type.MenuMessage;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.data.DataUtil;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
+import dev.aurelium.slate.action.trigger.ClickTrigger;
 import dev.aurelium.slate.builder.MenuBuilder;
 import dev.aurelium.slate.info.PlaceholderInfo;
 import dev.aurelium.slate.inv.content.SlotPos;
-import dev.aurelium.slate.item.provider.ListBuilder;
 import dev.aurelium.slate.menu.ActiveMenu;
 import dev.aurelium.slate.menu.LoadedMenu;
 import org.bukkit.Material;
@@ -88,7 +88,7 @@ public class SourcesMenu {
         menu.properties(m -> Map.of(
                 "skill", m.menu().getProperty("skill", Skills.FARMING),
                 "items_per_page", getItemsPerPage(),
-                "sort_type", SortType.ASCENDING,
+                "sort_type", m.menu().getProperty("sort_type", SortType.ASCENDING),
                 "previous_menu", "level_progression"));
 
         var globalItems = new GlobalItems(plugin);
@@ -99,29 +99,8 @@ public class SourcesMenu {
 
         menu.item("sorter", item -> {
             item.replace("sort_types", this::getSortedTypesLore);
-            item.onClick(c -> {
-                SortType[] types = SortType.values();
-                SortType current = (SortType) c.menu().getProperty("sort_type");
-                // Get the index of the current sort type in the array
-                int currentTypeIndex = 0;
-                for (int i = 0; i < types.length; i++) {
-                    SortType type = types[i];
-                    if (type == current) {
-                        currentTypeIndex = i;
-                    }
-                }
-                // Find the next type in the array
-                SortType nextType;
-                if (currentTypeIndex < types.length - 1) {
-                    nextType = types[currentTypeIndex + 1];
-                } else {
-                    nextType = types[0];
-                }
-                // Set new sort type and reload menu
-                c.menu().setProperty("sort_type", nextType);
-                c.menu().reload();
-                c.menu().setCooldown("sorter", 5);
-            });
+            item.onClick(ClickTrigger.LEFT, c -> changeSort(c.player(), c.menu(), 1));
+            item.onClick(ClickTrigger.RIGHT, c -> changeSort(c.player(), c.menu(), -1));
         });
 
         menu.template("source", XpSource.class, template -> {
@@ -223,21 +202,20 @@ public class SourcesMenu {
         return DEF_ITEMS_PER_PAGE;
     }
 
-    private String getSortedTypesLore(PlaceholderInfo info) {
-        ListBuilder builder = new ListBuilder(info.data().listData());
-
-        SortType selected = (SortType) info.menu().getProperty("sort_type");
-        for (SortType sortType : SortType.values()) {
-            String typeString = TextUtil.replace(info.menu().getFormat("sort_type_entry"), "{type_name}",
-                    plugin.getMsg(MenuMessage.valueOf(sortType.toString()), info.locale()));
-            if (selected == sortType) {
-                typeString = TextUtil.replace(typeString, "{selected}", info.menu().getFormat("selected"));
-            } else {
-                typeString = TextUtil.replace(typeString, "{selected}", "");
-            }
-            builder.append(typeString);
+    private void changeSort(Player player, ActiveMenu menu, int direction) {
+        SortType current = (SortType) menu.getProperty("sort_type");
+        menu.setProperty("sort_type", SorterLore.step(SortType.values(), current, direction));
+        if (menu.getCurrentPage() == 0) {
+            menu.reload();
+            menu.setCooldown("sorter", 5);
+        } else {
+            plugin.getSlate().openMenu(player, "sources", menu.getProperties(), 0);
         }
-        return builder.build();
+    }
+
+    private String getSortedTypesLore(PlaceholderInfo info) {
+        return SorterLore.options(info, SortType.values(), (SortType) info.menu().getProperty("sort_type"),
+                type -> plugin.getMsg(MenuMessage.valueOf(type.toString()), info.locale()));
     }
 
     // Safely get list of sources from property

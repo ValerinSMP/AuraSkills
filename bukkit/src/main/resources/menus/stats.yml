@@ -16,6 +16,15 @@ items:
     display_name: '<green>{{back}}'
     lore:
       - '<gray>{{back_click}}'
+  sorter:
+    pos: 4,8
+    material: hopper
+    display_name: '<#9863E7>Ordenar estadísticas'
+    lore:
+      - '{sort_types[\n]}'
+      - ' '
+      - '<yellow>→ Clic derecho para retroceder'
+      - '<yellow>→ Clic izquierdo para avanzar'
 templates:
   stat:
     contexts:
@@ -69,6 +78,11 @@ components:
           1: '<gray>'
           2: '<white>'
 formats:
+  sort_type: 'Por tipo'
+  sort_highest: 'De mayor a menor'
+  sort_lowest: 'De menor a mayor'
+  sort_selected: '<#9863E7>▶ {type_name}'
+  sort_unselected: '<gray>  {type_name}'
   player_stat_entry: '{color}{symbol} {stat} <white>{level}'
   trait_entry: '<#d0d0d0>{trait}: {color}{level}'
   luck_trait_desc_chance: ' <dark_gray>({chance})'

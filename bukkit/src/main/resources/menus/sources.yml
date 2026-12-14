@@ -29,7 +29,8 @@ items:
     lore:
       - '{sort_types[\n]}'
       - ' '
-      - '<yellow>{{sort_click}}'
+      - '<yellow>→ Clic derecho para retroceder'
+      - '<yellow>→ Clic izquierdo para avanzar'
 templates:
   source:
     material: gray_dye
@@ -47,8 +48,8 @@ components:
         wrap: true
         style: '<gray><italic>'
 formats:
-  sort_type_entry: '<gray>{selected}{type_name}'
-  selected: '<white>> '
+  sort_selected: '<#9863E7>▶ {type_name}'
+  sort_unselected: '<gray>  {type_name}'
   source_xp: '<green>{xp}'
   source_xp_rate: '<green>{xp}/{unit}'
 options:
