@@ -10,11 +10,13 @@ import dev.aurelium.auraskills.api.trait.CustomTrait;
 import dev.aurelium.auraskills.api.trait.Trait;
 import dev.aurelium.auraskills.api.user.SkillsUser;
 import java.io.File;
-import java.util.HashSet;
-import java.util.Set;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ThreadLocalRandom;
 import org.bukkit.NamespacedKey;
+import org.bukkit.SoundCategory;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.attribute.AttributeInstance;
 import org.bukkit.attribute.AttributeModifier;
@@ -26,10 +28,25 @@ import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerFishEvent;
+import org.bukkit.persistence.PersistentDataType;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class ChunkLockTraits implements Listener, BukkitTraitHandler {
-    private final Set<UUID> extraDamage = new HashSet<>();
+    private static final String SOUNDS_FILE = "valerinstats/sounds.yml";
+    private static final String MESSAGES_FILE = "valerinstats/messages.yml";
+    private final Map<UUID, FerocityActivation> extraDamage = new HashMap<>();
+    private final NamespacedKey ferocitySoundKey;
+    private YamlConfiguration ferocitySounds;
+    private YamlConfiguration ferocityMessages;
+
+    private static final class FerocityActivation {
+        private final LivingEntity target;
+        private boolean cueHandled;
+
+        private FerocityActivation(LivingEntity target) {
+            this.target = target;
+        }
+    }
     private final JavaPlugin plugin;
     private final AuraSkillsApi auraSkills;
     private final CustomTrait ferocity;
@@ -46,6 +63,8 @@ public final class ChunkLockTraits implements Listener, BukkitTraitHandler {
     public ChunkLockTraits(JavaPlugin plugin, AuraSkillsApi auraSkills) {
         this.plugin = plugin;
         this.auraSkills = auraSkills;
+        this.ferocitySoundKey = new NamespacedKey(plugin, "ferocity_sound");
+        reloadFerocityAudio();
         File directory = new File(plugin.getDataFolder(), "valerinstats");
         if (!new File(directory, "stats.yml").isFile()) {
             plugin.saveResource("valerinstats/stats.yml", false);
@@ -93,16 +112,26 @@ public final class ChunkLockTraits implements Listener, BukkitTraitHandler {
     public void onDamage(EntityDamageByEntityEvent event) {
         Player attacker = attacker(event);
         if (attacker == null || event.getEntity() instanceof Player || !(event.getEntity() instanceof LivingEntity target)
-                || extraDamage.contains(attacker.getUniqueId()) || event.getFinalDamage() <= 0) {
+                || event.getFinalDamage() <= 0) {
+            return;
+        }
+        FerocityActivation activation = extraDamage.get(attacker.getUniqueId());
+        if (activation != null) {
+            if (target.equals(activation.target) && !activation.cueHandled) {
+                activation.cueHandled = true;
+                if (ferocitySoundEnabled(attacker)) playFerocitySound(attacker);
+            }
             return;
         }
         SkillsUser user = auraSkills.getUser(attacker.getUniqueId());
         if (user == null || !user.isLoaded()) return;
         target.setNoDamageTicks(AttackSpeed.invulnerabilityTicks(user.getEffectiveTraitLevel(attackSpeed)));
         int hits = Ferocity.extraHits(user.getEffectiveTraitLevel(ferocity), ThreadLocalRandom.current().nextDouble());
+        if (hits == 0) return;
         double damage = event.getDamage();
+        FerocityActivation replay = new FerocityActivation(target);
         for (int hit = 1; hit <= hits; hit++) {
-            plugin.getServer().getScheduler().runTaskLater(plugin, () -> damageAgain(attacker, target, damage), hit * 10L);
+            plugin.getServer().getScheduler().runTaskLater(plugin, () -> damageAgain(attacker, replay, damage), hit * 10L);
         }
     }
 
@@ -125,15 +154,44 @@ public final class ChunkLockTraits implements Listener, BukkitTraitHandler {
         return null;
     }
 
-    private void damageAgain(Player attacker, LivingEntity target, double damage) {
+    private void damageAgain(Player attacker, FerocityActivation activation, double damage) {
+        LivingEntity target = activation.target;
         if (!attacker.isOnline() || !target.isValid() || target.isDead()) return;
-        extraDamage.add(attacker.getUniqueId());
+        extraDamage.put(attacker.getUniqueId(), activation);
         try {
             target.setNoDamageTicks(0);
             target.damage(damage, attacker);
         } finally {
             extraDamage.remove(attacker.getUniqueId());
         }
+    }
+
+    public void reloadFerocityAudio() {
+        ferocitySounds = loadResourceConfig(SOUNDS_FILE);
+        ferocityMessages = loadResourceConfig(MESSAGES_FILE);
+    }
+
+    private YamlConfiguration loadResourceConfig(String path) {
+        File file = new File(plugin.getDataFolder(), path);
+        if (!file.isFile()) plugin.saveResource(path, false);
+        return YamlConfiguration.loadConfiguration(file);
+    }
+
+    public boolean ferocitySoundEnabled(Player player) {
+        return player.getPersistentDataContainer().getOrDefault(ferocitySoundKey,
+                PersistentDataType.BYTE, (byte) 1) != 0;
+    }
+
+    public String toggleFerocitySound(Player player) {
+        boolean enabled = !ferocitySoundEnabled(player);
+        player.getPersistentDataContainer().set(ferocitySoundKey, PersistentDataType.BYTE, (byte) (enabled ? 1 : 0));
+        return ferocityMessages.getString(enabled ? "ferocity-sound-enabled" : "ferocity-sound-disabled", "");
+    }
+
+    private void playFerocitySound(Player player) {
+        player.playSound(player.getLocation(), ferocitySounds.getString("ferocity.sound", "minecraft:entity.player.attack.crit"),
+                SoundCategory.PLAYERS, (float) ferocitySounds.getDouble("ferocity.volume", 0.65),
+                (float) ferocitySounds.getDouble("ferocity.pitch", 0.85));
     }
 
     @Override

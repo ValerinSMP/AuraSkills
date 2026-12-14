@@ -18,6 +18,7 @@ import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.util.math.BigNumber;
 import dev.aurelium.auraskills.common.util.math.RomanNumber;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
+import dev.aurelium.auraskills.paper.trait.ChunkLockTraits;
 import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
@@ -68,6 +69,10 @@ public class PlaceholderApiProvider extends PlaceholderExpansion {
 
         if (player == null) {
             return "";
+        }
+
+        if (identifier.equals("ferocity_sound_enabled")) {
+            return Boolean.toString(plugin.getTraitManager().getTraitImpl(ChunkLockTraits.class).ferocitySoundEnabled(player));
         }
 
         //Gets total combined skill level

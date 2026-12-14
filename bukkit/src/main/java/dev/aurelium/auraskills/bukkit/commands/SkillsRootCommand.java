@@ -19,6 +19,8 @@ import dev.aurelium.auraskills.common.ui.ActionBarType;
 import dev.aurelium.auraskills.common.user.User;
 import dev.aurelium.auraskills.common.user.UserState;
 import dev.aurelium.auraskills.common.util.text.TextUtil;
+import dev.aurelium.auraskills.paper.trait.ChunkLockTraits;
+import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.OfflinePlayer;
@@ -49,6 +51,13 @@ public class SkillsRootCommand extends BaseCommand {
         } else {
             player.sendMessage(plugin.getMsg(CommandMessage.NO_PROFILE, plugin.getDefaultLanguage()));
         }
+    }
+
+    @Subcommand("sonidoferocidad")
+    @CommandPermission("auraskills.command.skills")
+    public void toggleFerocitySound(Player player) {
+        var traits = plugin.getTraitManager().getTraitImpl(ChunkLockTraits.class);
+        plugin.getAudiences().player(player).sendMessage(MiniMessage.miniMessage().deserialize(traits.toggleFerocitySound(player)));
     }
 
     @Subcommand("reload")
