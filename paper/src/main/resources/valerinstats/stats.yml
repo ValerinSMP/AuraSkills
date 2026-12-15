@@ -11,6 +11,7 @@ stats:
       valerinstats/attack_speed:
         modifier: 1.0
   valerinstats/vitality:
+    symbol: "\uE2D1"
     enabled: true
     traits:
       valerinstats/vitality:
