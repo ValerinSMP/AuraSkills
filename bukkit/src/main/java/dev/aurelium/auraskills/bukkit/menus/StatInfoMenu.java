@@ -1,5 +1,6 @@
 package dev.aurelium.auraskills.bukkit.menus;
 
+import dev.aurelium.auraskills.bukkit.menus.shared.StatMenuText;
 import dev.aurelium.auraskills.api.stat.Stat;
 import dev.aurelium.auraskills.api.trait.Trait;
 import dev.aurelium.auraskills.api.util.NumberUtil;
@@ -65,7 +66,7 @@ public class StatInfoMenu {
         });
 
         menu.replace("color", p -> stat(p).getColor(p.locale()));
-        menu.replace("stat_name", p -> stat(p).getDisplayName(p.locale(), false));
+        menu.replace("stat_name", p -> StatMenuText.untintedGlyph(stat(p).getDisplayName(p.locale(), false)));
 
         var globalItems = new GlobalItems(plugin);
         menu.item("back", item -> getBackItem(plugin, item));
@@ -132,7 +133,7 @@ public class StatInfoMenu {
         });
 
         menu.template("trait", Trait.class, template -> {
-            template.replace("trait_name", p -> p.value().getDisplayName(p.locale()));
+            template.replace("trait_name", p -> StatMenuText.untintedGlyph(p.value().getDisplayName(p.locale())));
             template.replace("level_modifier", p -> NumberUtil.format2(((Stat) p.menu().property("stat")).getTraitModifier(p.value())));
             template.replace("level", p -> NumberUtil.format1(plugin.getUser(p.player()).getEffectiveTraitLevel(p.value())));
             template.replace("base_level", p -> NumberUtil.format1(plugin.getUser(p.player()).getUserStats().getTraitBaseAddSum(p.value())));
@@ -267,7 +268,7 @@ public class StatInfoMenu {
         });
 
         menu.component("effective_trait_value", Trait.class, component -> {
-            component.replace("trait_name", p -> p.value().getDisplayName(p.locale()));
+            component.replace("trait_name", p -> StatMenuText.untintedGlyph(p.value().getDisplayName(p.locale())));
             component.replace("effective_value", p -> {
                 double level = plugin.getUser(p.player()).getEffectiveTraitLevel(p.value());
                 return p.value().getMenuDisplay(level, p.locale());

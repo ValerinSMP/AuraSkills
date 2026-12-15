@@ -1,5 +1,6 @@
 package dev.aurelium.auraskills.bukkit.menus;
 
+import dev.aurelium.auraskills.bukkit.menus.shared.StatMenuText;
 import dev.aurelium.auraskills.api.bukkit.BukkitTraitHandler;
 import dev.aurelium.auraskills.api.skill.Skill;
 import dev.aurelium.auraskills.api.stat.CustomStat;
@@ -78,7 +79,7 @@ public class StatsMenu {
                     entry = TextUtil.replace(entry,
                             "{color}", stat.getColor(locale),
                             "{symbol}", stat.getSymbol(locale),
-                            "{stat}", stat.getDisplayName(locale, false),
+                            "{stat}", StatMenuText.untintedGlyph(stat.getDisplayName(locale, false)),
                             "{level}", getDisplayLevel(stat, user));
                     builder.append(entry);
                 }
@@ -97,7 +98,7 @@ public class StatsMenu {
         menu.template("stat", Stat.class, template -> {
             template.replace("color", p -> p.value().getColor(p.locale()));
             template.replace("symbol", p -> p.value().getSymbol(p.locale()));
-            template.replace("stat", p -> p.value().getDisplayName(p.locale(), false));
+            template.replace("stat", p -> StatMenuText.untintedGlyph(p.value().getDisplayName(p.locale(), false)));
             template.replace("stat_desc", p -> p.value().getDescription(p.locale(), false));
             template.replace("level", p -> getDisplayLevel(p.value(), plugin.getUser(p.player())));
             template.replace("traits", this::getTraitEntries);
@@ -221,7 +222,7 @@ public class StatsMenu {
             BukkitTraitHandler impl = plugin.getTraitManager().getTraitImpl(trait);
             if (impl == null) continue;
             builder.append(info.menu().getFormat("trait_entry"),
-                    "{trait}", trait.getDisplayName(locale),
+                    "{trait}", StatMenuText.untintedGlyph(trait.getDisplayName(locale)),
                     "{color}", stat.getColor(locale),
                     "{level}", impl.getMenuDisplay(user.getEffectiveTraitLevel(trait), trait, locale));
         }
