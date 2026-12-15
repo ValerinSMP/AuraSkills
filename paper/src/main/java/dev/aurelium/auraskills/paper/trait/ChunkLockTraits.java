@@ -38,6 +38,7 @@ public final class ChunkLockTraits implements Listener, BukkitTraitHandler {
     private final NamespacedKey ferocitySoundKey;
     private YamlConfiguration ferocitySounds;
     private YamlConfiguration ferocityMessages;
+    private final YamlConfiguration statPresentation;
 
     private static final class FerocityActivation {
         private final LivingEntity target;
@@ -69,6 +70,7 @@ public final class ChunkLockTraits implements Listener, BukkitTraitHandler {
         if (!new File(directory, "stats.yml").isFile()) {
             plugin.saveResource("valerinstats/stats.yml", false);
         }
+        this.statPresentation = YamlConfiguration.loadConfiguration(new File(directory, "stats.yml"));
         NamespacedRegistry registry = auraSkills.useRegistry("valerinstats", directory);
         attackSpeed = register(registry, "attack_speed", "Velocidad de Ataque",
                 "Aumenta la frecuencia de tus ataques hasta un 100%.", "<#FFB000>", "⚔", "golden_axe", "3,1");
@@ -94,14 +96,15 @@ public final class ChunkLockTraits implements Listener, BukkitTraitHandler {
     private final CustomTrait register(NamespacedRegistry registry, String id, String name, String description,
                                  String color, String symbol, String material, String pos) {
         NamespacedId namespacedId = NamespacedId.of("valerinstats", id);
-        String displayName = symbol + " " + name;
+        String configuredSymbol = statPresentation.getString("stats.valerinstats/" + id + ".symbol", symbol);
+        String displayName = configuredSymbol + " " + name;
         CustomTrait trait = CustomTrait.builder(namespacedId).displayName(displayName).build();
         registry.registerTrait(trait);
         registry.registerStat(CustomStat.builder(namespacedId)
                 .displayName(displayName)
                 .description(description)
                 .color(color)
-                .symbol(symbol)
+                .symbol(configuredSymbol)
                 .item(ItemContext.builder().material(material).pos(pos).build())
                 .trait(trait, 1.0)
                 .build());

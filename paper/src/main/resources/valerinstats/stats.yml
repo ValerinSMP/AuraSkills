@@ -5,6 +5,7 @@ stats:
       valerinstats/ferocity:
         modifier: 1.0
   valerinstats/attack_speed:
+    symbol: "\uE2C7"
     enabled: true
     traits:
       valerinstats/attack_speed:
@@ -15,16 +16,19 @@ stats:
       valerinstats/vitality:
         modifier: 1.0
   valerinstats/magic_find:
+    symbol: "\uE2C8"
     enabled: true
     traits:
       valerinstats/magic_find:
         modifier: 1.0
   valerinstats/pet_luck:
+    symbol: "\uE2C9"
     enabled: true
     traits:
       valerinstats/pet_luck:
         modifier: 1.0
   valerinstats/ability_damage:
+    symbol: "\uE2CA"
     enabled: true
     traits:
       valerinstats/ability_damage:
