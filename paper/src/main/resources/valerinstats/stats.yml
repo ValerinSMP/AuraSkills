@@ -34,11 +34,13 @@ stats:
       valerinstats/ability_damage:
         modifier: 1.0
   valerinstats/mending:
+    symbol: "\uE2CE"
     enabled: true
     traits:
       valerinstats/mending:
         modifier: 1.0
   valerinstats/mining_speed:
+    symbol: "\uE2CD"
     enabled: true
     traits:
       valerinstats/mining_speed:
