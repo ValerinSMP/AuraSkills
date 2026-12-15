@@ -1,5 +1,6 @@
 package dev.aurelium.auraskills.bukkit.item;
 
+import dev.aurelium.auraskills.bukkit.menus.shared.StatMenuText;
 import de.tr7zw.changeme.nbtapi.iface.ReadWriteNBT;
 import dev.aurelium.auraskills.api.bukkit.BukkitTraitHandler;
 import dev.aurelium.auraskills.api.item.ModifierType;
@@ -441,11 +442,15 @@ public class SkillsItem {
             if (!symbol.isBlank() && !name.startsWith(symbol + " ")) {
                 name = symbol + " " + name;
             }
+            String renderedSymbol = StatMenuText.originalColors(symbol);
+            if (!renderedSymbol.equals(symbol) && name.startsWith(symbol + " ")) {
+                name = renderedSymbol + name.substring(symbol.length());
+            }
             lore.add(0, plugin.getMessageProvider().applyFormatting(TextUtil.replace(plugin.getMsg(message, locale),
                     "{stat}", name,
                     "{value}", NumberUtil.format2(Math.abs(value)),
                     "{color}", stat.getColor(locale),
-                    "{symbol}", stat.getSymbol(locale))));
+                    "{symbol}", renderedSymbol)));
         } else if (identified instanceof Trait trait) {
             @Nullable Stat stat = plugin.getTraitManager().getLinkedStats(trait).stream().findFirst().orElse(null);
             BukkitTraitHandler impl = plugin.getTraitManager().getTraitImpl(trait);
