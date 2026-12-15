@@ -11,6 +11,7 @@ import dev.aurelium.auraskills.api.trait.Traits;
 import dev.aurelium.auraskills.api.util.NumberUtil;
 import dev.aurelium.auraskills.bukkit.AuraSkills;
 import dev.aurelium.auraskills.bukkit.menus.shared.SkillItem;
+import dev.aurelium.auraskills.bukkit.menus.shared.StatMenuText;
 import dev.aurelium.auraskills.bukkit.util.AttributeCompat;
 import dev.aurelium.auraskills.common.leaderboard.SkillValue;
 import dev.aurelium.auraskills.common.ui.ActionBarType;
@@ -60,11 +61,37 @@ public class PlaceholderApiProvider extends PlaceholderExpansion {
         return true;
     }
 
+    private String statPresentation(String identifier, Locale locale) {
+        int boundary = identifier.indexOf('_', 5);
+        String variant = identifier.substring(5, boundary);
+        String key = identifier.substring(boundary + 1);
+        if (key.isEmpty()) return null;
+        Stat stat = plugin.getStatRegistry().getOrNull(NamespacedId.fromDefault(key));
+        if (stat == null) return null;
+        String symbol = stat.getSymbol(locale);
+        String displayName = stat.getDisplayName(locale, false);
+        String name = !symbol.isBlank() && displayName.startsWith(symbol + " ")
+                ? displayName.substring(symbol.length() + 1) : displayName;
+        return switch (variant) {
+            case "icon" -> StatMenuText.originalColors(symbol);
+            case "name" -> name;
+            case "label" -> symbol.isBlank() ? name
+                    : StatMenuText.originalColors(symbol) + " " + stat.getColor(locale) + name;
+            default -> null;
+        };
+    }
+
     @Override
     public String onPlaceholderRequest(Player player, String identifier) {
         // Check placeholders that don't need a player first
         if (identifier.startsWith("lb_")) {
             return checkLeaderboardPlaceholders(identifier);
+        }
+
+        if (identifier.startsWith("stat_icon_") || identifier.startsWith("stat_name_")
+                || identifier.startsWith("stat_label_")) {
+            Locale locale = player == null ? plugin.getDefaultLanguage() : plugin.getLocale(player);
+            return statPresentation(identifier, locale);
         }
 
         if (player == null) {
